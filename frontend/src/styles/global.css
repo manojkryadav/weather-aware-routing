@@ -186,13 +186,6 @@ button {
   font-size: 0.9rem;
 }
 
-.meta-note {
-  margin-top: 1.1rem;
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  line-height: 1.4;
-}
-
 .map-root {
   position: absolute;
   inset: 0;
