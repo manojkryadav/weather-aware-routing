@@ -29,10 +29,8 @@ export default function App() {
     <div className={shellClass}>
       <aside className="trip-drawer">
         <header className="brand">
-          <div className="brand-mark">
-            Corridor<span>.</span>
-          </div>
-          <p className="brand-tag">Truck routing with weather risk at ETA checkpoints.</p>
+          <div className="brand-mark">Corridor</div>
+          <p className="brand-tag">Weather risk along truck routes</p>
         </header>
 
         <TripForm loading={loading} onSubmit={submit} />
@@ -40,13 +38,8 @@ export default function App() {
         {error ? <div className="error-banner">{error}</div> : null}
 
         {plan && mobileStage === "form" ? (
-          <button
-            type="button"
-            className="cta"
-            style={{ marginTop: "1rem", background: "transparent", color: "var(--amber)", border: "1px solid rgba(232,165,75,0.45)", boxShadow: "none" }}
-            onClick={() => setMobileStage("map")}
-          >
-            View map results
+          <button type="button" className="ghost-cta" onClick={() => setMobileStage("map")}>
+            View map
           </button>
         ) : null}
       </aside>

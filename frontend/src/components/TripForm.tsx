@@ -100,7 +100,7 @@ export function TripForm({ loading, onSubmit }: Props) {
         </div>
       </div>
       <button className="cta" type="submit" disabled={loading}>
-        {loading ? "Reading weather along routes…" : "Find safer routes"}
+        {loading ? "Planning…" : "Find safer routes"}
       </button>
     </form>
   );

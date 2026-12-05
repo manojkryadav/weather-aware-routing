@@ -1,11 +1,13 @@
-"""Route recommendation ranking."""
 from __future__ import annotations
 
 from typing import Any
 
 
 def recommend_route(routes: list[dict[str, Any]]) -> str | None:
-    """Rank by no-travel mi, severe mi, high mi, avg risk, then duration."""
+    """
+    Pick the safest route: no-travel miles, then severe, then high,
+    then average risk, then shortest duration.
+    """
     if not routes:
         return None
 
@@ -19,5 +21,4 @@ def recommend_route(routes: list[dict[str, Any]]) -> str | None:
             float(route.get("duration_s") or 0),
         )
 
-    best = min(routes, key=sort_key)
-    return best["id"]
+    return min(routes, key=sort_key)["id"]

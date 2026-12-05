@@ -1,4 +1,3 @@
-"""Serve the Vite SPA index for non-API routes."""
 from __future__ import annotations
 
 from pathlib import Path

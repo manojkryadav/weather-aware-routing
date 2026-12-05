@@ -1,4 +1,3 @@
-"""Route generation via public OSRM."""
 from __future__ import annotations
 
 import logging

@@ -30,7 +30,7 @@ export function RouteList({ routes, selectedRouteId, onSelect }: Props) {
     return (
       <div className="route-strip-inner">
         <p style={{ color: "var(--text-muted)", margin: "0.4rem 0" }}>
-          Plan a trip to compare three weather-aware routes.
+          Submit a trip to see route options.
         </p>
       </div>
     );

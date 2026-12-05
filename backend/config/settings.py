@@ -1,4 +1,3 @@
-"""Django settings for Weather-Aware Truck Routing."""
 import os
 from pathlib import Path
 

@@ -1,9 +1,7 @@
-"""Weather + load risk classification."""
 from __future__ import annotations
 
 from typing import Any
 
-RISK_ORDER = ["low", "moderate", "high", "severe", "no_travel"]
 RISK_SCORE = {
     "low": 1,
     "moderate": 2,
@@ -54,6 +52,7 @@ def classify_snow(in_hr: float) -> str:
 
 
 def apply_load_rules(wind_mph: float, load_lb: float, base_wind_risk: str) -> str:
+    # Heavier loads get bumped up when wind is already high.
     if wind_mph >= 55:
         return "no_travel"
     if 45 <= wind_mph < 55 and load_lb > 30000:
@@ -67,6 +66,7 @@ def evaluate_checkpoint_weather(
     weather: dict[str, float],
     load_lb: float,
 ) -> dict[str, Any]:
+    """Overall risk = worst of wind (after load rules), rain, and snow."""
     wind = float(weather.get("wind_mph") or 0)
     rain = float(weather.get("rain_in_hr") or 0)
     snow = float(weather.get("snow_in_hr") or 0)
@@ -105,10 +105,8 @@ def summarize_route_risk(checkpoints: list[dict[str, Any]]) -> dict[str, Any]:
     for cp in checkpoints:
         seg = float(cp.get("segment_mi") or 0)
         level = cp.get("overall_risk") or "low"
-        if seg <= 0 and cp.get("index") == 0:
-            seg_weight = 0.01
-        else:
-            seg_weight = max(seg, 0.0)
+        # Miles since previous checkpoint count toward this checkpoint's risk.
+        seg_weight = 0.01 if seg <= 0 and cp.get("index") == 0 else max(seg, 0.0)
         miles[level] = miles.get(level, 0.0) + max(seg, 0.0)
         score_sum += RISK_SCORE.get(level, 1) * seg_weight
         weight_sum += seg_weight

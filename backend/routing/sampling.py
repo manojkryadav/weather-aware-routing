@@ -1,4 +1,3 @@
-"""Sample checkpoints along a polyline every N miles."""
 from __future__ import annotations
 
 import math
@@ -7,7 +6,6 @@ from typing import Any
 
 
 def _haversine_mi(a: list[float], b: list[float]) -> float:
-    """Great-circle distance in miles between [lat, lon] points."""
     lat1, lon1 = math.radians(a[0]), math.radians(a[1])
     lat2, lon2 = math.radians(b[0]), math.radians(b[1])
     dlat = lat2 - lat1
@@ -30,8 +28,8 @@ def sample_checkpoints(
     duration_s: float,
 ) -> list[dict[str, Any]]:
     """
-    Place checkpoints at origin, every interval_mi along the path, and destination.
-    ETA assumes constant average speed over the whole trip duration.
+    Checkpoints every N miles (plus ends). ETA is proportional to distance
+    along the route using the total OSRM duration.
     """
     if len(path) < 2:
         return []
@@ -86,7 +84,7 @@ def sample_checkpoints(
                 "lon": round(latlon[1], 6),
                 "mile_mark": round(mile_mark, 2),
                 "eta_iso": eta.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
-                "segment_mi": 0.0,  # filled below
+                "segment_mi": 0.0,
             }
         )
 

@@ -1,15 +1,18 @@
 # Weather-Aware Truck Routing
 
-Compare three truck routes with weather risk at ETA checkpoints. Django API + React/Vite UI. Live demo on Render serves both from one service.
+Plans a truck trip, pulls a few alternate driving routes, samples weather along each route at the truck’s ETA, scores risk (including load weight), and recommends the safer option.
 
-Repo: https://github.com/manojkryadav/weather-aware-routing  
-Local path: `/Users/manojyadav/Documents/practice/ai/ai-weather`
+**Stack:** Django + DRF backend, React (Vite + TypeScript) frontend, Leaflet map. Render serves API and the built SPA from one web service.
 
-## Local
+**Repo:** https://github.com/manojkryadav/weather-aware-routing  
+**Local folder:** `/Users/manojyadav/Documents/practice/ai/ai-weather`
 
-**Backend** (Python 3.12 recommended — system 3.9 LibreSSL can break OSRM HTTPS):
+## Run locally
+
+Needs Python 3.12+ (Homebrew is fine) and Node 24 via nvm.
 
 ```bash
+# backend
 cd backend
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -18,57 +21,66 @@ python manage.py migrate
 python manage.py runserver 8000
 ```
 
-**Frontend:**
-
 ```bash
+# frontend (separate terminal)
 cd frontend
-nvm use   # .nvmrc → Node 24
+nvm use
 npm install
 npm run dev
 ```
 
-Open http://127.0.0.1:5173 (Vite proxies `/api` → `:8000`).
+Open http://127.0.0.1:5173 — Vite proxies `/api` to port 8000.
 
-No paid map/routing keys. Geocode/weather via Open-Meteo; routes via public OSRM; map tiles via Esri ArcGIS.
+No paid keys for the demo. Geocoding/weather: Open-Meteo. Routing: public OSRM. Map tiles: Esri ArcGIS Dark Gray.
 
-Try Chicago, IL → Denver, CO, load ~35000 lb, sample every 25 mi.
+Quick try: Chicago, IL → Denver, CO, ~35000 lb, sample every 25 miles.
 
-## Render
+## Deploy on Render
 
-Already deployed pattern: one Python Web Service.
+One Python web service:
 
-- Build: `./build.sh`
-- Start: `cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
-- Or use `render.yaml` Blueprint
+| | |
+|--|--|
+| Build | `./build.sh` |
+| Start | `cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT` |
 
-| Env | Value |
-|-----|--------|
+`render.yaml` can create the same thing via Blueprint.
+
+### Env vars
+
+| Name | Example |
+|------|---------|
 | `PYTHON_VERSION` | `3.12.16` |
 | `NODE_VERSION` | `24` |
-| `DJANGO_SECRET_KEY` | generate |
+| `DJANGO_SECRET_KEY` | (generate) |
 | `DJANGO_DEBUG` | `false` |
 | `DJANGO_ALLOWED_HOSTS` | `.onrender.com` |
 | `CSRF_TRUSTED_ORIGINS` | `https://*.onrender.com` |
 | `NOMINATIM_USER_AGENT` | `WeatherAwareTruckRouting/1.0 (you@email.com)` |
 
-Cold start on free tier is slow; `/api/plan/` may take 20–60s.
+Optional: `OSRM_BASE_URL`, `OPEN_METEO_BASE_URL`.
 
-## Risk rules
+Free instances sleep when idle; first hit and `/api/plan/` can take a while (weather sampling).
 
-Worst of wind / rain / snow at each checkpoint (then load-adjusted wind):
+## How risk works
 
-| | Low | Moderate | High | Severe | No Travel |
+At each checkpoint, take the worst of wind / rain / snow, then apply load rules on wind:
+
+| | Low | Moderate | High | Severe | No travel |
 |--|--|--|--|--|--|
-| Wind mph | &lt;25 | 25–34 | 35–44 | 45–54 | ≥55 |
-| Rain in/hr | &lt;0.10 | 0.10–0.25 | 0.25–0.50 | 0.50–1.00 | &gt;1.00 |
-| Snow in/hr | &lt;0.5 | 0.5–1.0 | 1.0–2.0 | 2.0–3.0 | &gt;3.0 |
+| Wind (mph) | &lt;25 | 25–34 | 35–44 | 45–54 | ≥55 |
+| Rain (in/hr) | &lt;0.10 | 0.10–0.25 | 0.25–0.50 | 0.50–1.00 | &gt;1.00 |
+| Snow (in/hr) | &lt;0.5 | 0.5–1.0 | 1.0–2.0 | 2.0–3.0 | &gt;3.0 |
 
-Load: ≥55 mph → no travel; 45–54 + load &gt;30k → no travel; 35–44 + load &gt;40k → severe.
+- Wind ≥55 → no travel (any load)
+- Wind 45–54 and load &gt;30k lb → no travel
+- Wind 35–44 and load &gt;40k lb → severe
 
-Recommend: fewest no-travel mi → severe → high → lowest avg risk → shortest duration.
+Recommendation order: fewest no-travel miles, then severe, then high, then lowest average risk, then shortest time.
 
 ## Tests
 
 ```bash
-cd backend && source .venv/bin/activate && python manage.py test routing
+cd backend && source .venv/bin/activate
+python manage.py test routing
 ```

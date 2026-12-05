@@ -1,4 +1,3 @@
-"""Geocoding via Open-Meteo (primary) with Nominatim fallback + US city seeds."""
 from __future__ import annotations
 
 import logging
@@ -137,7 +136,6 @@ def _from_nominatim(query: str) -> dict[str, Any] | None:
 
 
 def geocode_place(query: str) -> dict[str, Any]:
-    """Resolve a free-text place to lat/lon."""
     q = (query or "").strip()
     if not q:
         raise GeocodeError("Origin and destination are required.")

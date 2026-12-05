@@ -59,6 +59,5 @@ export function usePlan() {
     setMobileStage,
     submit,
     updateForecastHour,
-    clearError: () => setError(null),
   };
 }

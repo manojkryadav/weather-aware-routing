@@ -1,4 +1,3 @@
-"""API views for trip planning and forecast refresh."""
 from __future__ import annotations
 
 import logging
@@ -21,12 +20,13 @@ def health(_request):
 
 @api_view(["POST"])
 def plan(request):
+    # Geocode → routes → weather at ETA → risk → recommend.
     try:
         result = plan_trip(request.data if isinstance(request.data, dict) else {})
         return Response(result)
     except (ValueError, GeocodeError, RouteError) as exc:
         return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-    except Exception as exc:  # noqa: BLE001 — surface unexpected failures cleanly
+    except Exception as exc:  # noqa: BLE001
         logger.exception("plan failed")
         return Response(
             {"detail": f"Planning failed: {exc}"},
@@ -36,7 +36,7 @@ def plan(request):
 
 @api_view(["POST"])
 def forecast(request):
-    """Refresh heatmap samples for hour_offset 0–48 along corridor points."""
+    """Heatmap samples for hour_offset 0–48 along corridor points."""
     data = request.data if isinstance(request.data, dict) else {}
     points = data.get("points") or []
     hour_offset = data.get("hour_offset", 0)
@@ -63,5 +63,4 @@ def forecast(request):
             {"detail": "No valid points provided."},
             status=status.HTTP_400_BAD_REQUEST,
         )
-    result = forecast_for_corridor(cleaned, hour_offset)
-    return Response(result)
+    return Response(forecast_for_corridor(cleaned, hour_offset))

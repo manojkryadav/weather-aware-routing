@@ -1,4 +1,3 @@
-"""Open-Meteo weather fetch for checkpoint ETAs and corridor forecasts."""
 from __future__ import annotations
 
 import logging
@@ -74,7 +73,6 @@ def _extract_hour(hourly: dict[str, Any], idx: int) -> dict[str, Any]:
 
 
 def _fetch_batch(points: list[tuple[float, float]], when: datetime) -> None:
-    """Fetch weather for many points at once; fill _WX_CACHE."""
     if not points:
         return
 
@@ -150,7 +148,7 @@ def enrich_checkpoints_with_weather(
     load_lb: float,
     evaluate_fn,
 ) -> list[dict[str, Any]]:
-    """Attach weather + risk; batches Open-Meteo calls by ETA hour."""
+    # Batch Open-Meteo by ETA hour so we don't hit the API once per checkpoint.
     by_hour: dict[str, list[dict[str, Any]]] = {}
     for cp in checkpoints:
         eta = _parse_iso(cp["eta_iso"])
@@ -176,7 +174,6 @@ def fetch_corridor_forecast(
     points: list[dict[str, float]],
     hour_offset: int,
 ) -> list[dict[str, Any]]:
-    """Lightweight forecast samples for heatmap at now+hour_offset (0–48)."""
     hour_offset = max(0, min(48, int(hour_offset)))
     when = datetime.now(timezone.utc) + timedelta(hours=hour_offset)
     when = when.replace(minute=0, second=0, microsecond=0)
@@ -214,7 +211,6 @@ def _heatmap_intensity(wx: dict[str, float]) -> float:
 
 
 def corridor_points_from_routes(routes: list[dict[str, Any]], per_route: int = 24) -> list[dict[str, float]]:
-    """Evenly sample a capped set of corridor points for the heatmap slider."""
     points: list[dict[str, float]] = []
     seen = set()
     for route in routes:

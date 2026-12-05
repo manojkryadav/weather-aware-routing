@@ -1,14 +1,12 @@
-"""Orchestrates plan: geocode → routes → sample → weather → risk → recommend."""
 from __future__ import annotations
 
-import logging
 from datetime import datetime, timezone
 from typing import Any
 
-from .geocode import GeocodeError, geocode_place
+from .geocode import geocode_place
 from .recommend import recommend_route
 from .risk import evaluate_checkpoint_weather, summarize_route_risk
-from .routes import RouteError, fetch_routes
+from .routes import fetch_routes
 from .sampling import sample_checkpoints
 from .weather import (
     WeatherError,
@@ -17,8 +15,6 @@ from .weather import (
     enrich_checkpoints_with_weather,
     fetch_corridor_forecast,
 )
-
-logger = logging.getLogger(__name__)
 
 
 def _parse_departure(value: str) -> datetime:
