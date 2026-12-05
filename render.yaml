@@ -1,0 +1,30 @@
+# Blueprint for a single free Web Service: Django API + Vite SPA (WhiteNoise).
+# Dashboard alternative: New → Web Service → connect this repo → use build/start below.
+services:
+  - type: web
+    name: corridor-weather-routing
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: "./build.sh"
+    startCommand: "cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT"
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.16"
+      - key: NODE_VERSION
+        value: "24"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: NOMINATIM_USER_AGENT
+        value: "WeatherAwareTruckRouting/1.0 (render-demo; contact@example.com)"
+      - key: OSRM_BASE_URL
+        value: "https://router.project-osrm.org"
+      - key: OPEN_METEO_BASE_URL
+        value: "https://api.open-meteo.com"
