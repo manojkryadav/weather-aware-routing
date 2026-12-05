@@ -35,6 +35,15 @@ CITY_SEEDS: dict[str, dict[str, Any]] = {
     "new york, ny": {"label": "New York, New York, United States", "lat": 40.7128, "lon": -74.0060},
     "los angeles, ca": {"label": "Los Angeles, California, United States", "lat": 34.0522, "lon": -118.2437},
     "seattle, wa": {"label": "Seattle, Washington, United States", "lat": 47.6062, "lon": -122.3321},
+    "mumbai": {"label": "Mumbai, Maharashtra, India", "lat": 19.0760, "lon": 72.8777},
+    "delhi": {"label": "Delhi, India", "lat": 28.7041, "lon": 77.1025},
+    "new delhi": {"label": "New Delhi, Delhi, India", "lat": 28.6139, "lon": 77.2090},
+    "bengaluru": {"label": "Bengaluru, Karnataka, India", "lat": 12.9716, "lon": 77.5946},
+    "bangalore": {"label": "Bengaluru, Karnataka, India", "lat": 12.9716, "lon": 77.5946},
+    "hyderabad": {"label": "Hyderabad, Telangana, India", "lat": 17.3850, "lon": 78.4867},
+    "chennai": {"label": "Chennai, Tamil Nadu, India", "lat": 13.0827, "lon": 80.2707},
+    "kolkata": {"label": "Kolkata, West Bengal, India", "lat": 22.5726, "lon": 88.3639},
+    "pune": {"label": "Pune, Maharashtra, India", "lat": 18.5204, "lon": 73.8567},
 }
 
 
@@ -148,3 +157,70 @@ def geocode_place(query: str) -> dict[str, Any]:
     raise GeocodeError(
         f"No location found for '{q}'. Try 'City, ST' (e.g. Chicago, IL)."
     )
+
+
+def suggest_places(query: str, limit: int = 6) -> list[dict[str, Any]]:
+    """Place suggestions for autocomplete (US + India)."""
+    q = (query or "").strip()
+    if len(q) < 2:
+        return []
+
+    limit = max(1, min(int(limit), 8))
+    suggestions: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    allowed = {"US", "IN"}
+
+    try:
+        resp = requests.get(
+            OPEN_METEO_GEOCODE_URL,
+            params={
+                "name": q,
+                "count": max(limit * 3, 12),
+                "language": "en",
+                "format": "json",
+                "countryCode": "US,IN",
+            },
+            timeout=12,
+        )
+        resp.raise_for_status()
+        results = (resp.json() or {}).get("results") or []
+    except requests.RequestException as exc:
+        logger.warning("suggest geocode failed: %s", exc)
+        results = []
+
+    for item in results:
+        if (item.get("country_code") or "").upper() not in allowed:
+            continue
+        parts = [item.get("name"), item.get("admin1"), item.get("country")]
+        label = ", ".join(p for p in parts if p)
+        key = label.lower()
+        if not label or key in seen:
+            continue
+        seen.add(key)
+        suggestions.append(
+            {
+                "label": label,
+                "lat": float(item["latitude"]),
+                "lon": float(item["longitude"]),
+            }
+        )
+        if len(suggestions) >= limit:
+            break
+
+    if suggestions:
+        return suggestions
+
+    needle = _normalize(q)
+    for key, hit in CITY_SEEDS.items():
+        if needle not in key:
+            continue
+        label = hit["label"]
+        if label.lower() in seen:
+            continue
+        seen.add(label.lower())
+        suggestions.append(
+            {"label": label, "lat": hit["lat"], "lon": hit["lon"]}
+        )
+        if len(suggestions) >= limit:
+            break
+    return suggestions

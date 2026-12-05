@@ -153,6 +153,43 @@ button {
   gap: 0.7rem;
 }
 
+.place-field {
+  position: relative;
+}
+
+.suggest-list {
+  position: absolute;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.suggest-list button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.suggest-list button:hover,
+.suggest-list button.is-active {
+  background: var(--amber-soft);
+}
+
 .cta {
   margin-top: 0.35rem;
   border: 0;

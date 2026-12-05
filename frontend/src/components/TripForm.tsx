@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import type { PlanRequest } from "../types/plan";
+import { PlaceInput } from "./PlaceInput";
 
 interface Props {
   loading: boolean;
@@ -41,28 +42,22 @@ export function TripForm({ loading, onSubmit }: Props) {
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <div className="field">
-        <label htmlFor="origin">Origin</label>
-        <input
-          id="origin"
-          value={origin}
-          onChange={(e) => setOrigin(e.target.value)}
-          placeholder="City, state or address"
-          required
-          autoComplete="off"
-        />
-      </div>
-      <div className="field">
-        <label htmlFor="destination">Destination</label>
-        <input
-          id="destination"
-          value={destination}
-          onChange={(e) => setDestination(e.target.value)}
-          placeholder="City, state or address"
-          required
-          autoComplete="off"
-        />
-      </div>
+      <PlaceInput
+        id="origin"
+        label="Origin"
+        value={origin}
+        onChange={setOrigin}
+        placeholder="City in US or India"
+        required
+      />
+      <PlaceInput
+        id="destination"
+        label="Destination"
+        value={destination}
+        onChange={setDestination}
+        placeholder="City in US or India"
+        required
+      />
       <div className="field">
         <label htmlFor="departure">Departure</label>
         <input

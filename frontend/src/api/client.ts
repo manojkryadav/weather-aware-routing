@@ -1,5 +1,11 @@
 import type { HeatSample, PlanRequest, PlanResponse } from "../types/plan";
 
+export interface PlaceSuggestion {
+  label: string;
+  lat: number;
+  lon: number;
+}
+
 async function readError(res: Response): Promise<string> {
   try {
     const body = await res.json();
@@ -7,6 +13,22 @@ async function readError(res: Response): Promise<string> {
   } catch {
     return res.statusText || "Request failed";
   }
+}
+
+export async function suggestPlaces(
+  query: string,
+  signal?: AbortSignal,
+): Promise<PlaceSuggestion[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const res = await fetch(`/api/suggest/?q=${encodeURIComponent(q)}&limit=6`, {
+    signal,
+  });
+  if (!res.ok) {
+    throw new Error(await readError(res));
+  }
+  const data = await res.json();
+  return data.suggestions || [];
 }
 
 export async function planTrip(payload: PlanRequest): Promise<PlanResponse> {

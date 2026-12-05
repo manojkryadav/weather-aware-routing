@@ -1,5 +1,7 @@
 from django.test import SimpleTestCase
+from unittest.mock import patch
 
+from .geocode import suggest_places
 from .recommend import recommend_route
 from .risk import apply_load_rules, classify_rain, classify_snow, classify_wind, evaluate_checkpoint_weather
 
@@ -54,3 +56,43 @@ class RecommendTests(SimpleTestCase):
             },
         ]
         self.assertEqual(recommend_route(routes), "b")
+
+
+class SuggestTests(SimpleTestCase):
+    @patch("routing.geocode.requests.get")
+    def test_suggest_keeps_us_and_india(self, mock_get):
+        mock_get.return_value.status_code = 200
+        mock_get.return_value.raise_for_status = lambda: None
+        mock_get.return_value.json.return_value = {
+            "results": [
+                {
+                    "name": "Chicago",
+                    "admin1": "Illinois",
+                    "country": "United States",
+                    "country_code": "US",
+                    "latitude": 41.85,
+                    "longitude": -87.65,
+                },
+                {
+                    "name": "Mumbai",
+                    "admin1": "Maharashtra",
+                    "country": "India",
+                    "country_code": "IN",
+                    "latitude": 19.08,
+                    "longitude": 72.88,
+                },
+                {
+                    "name": "Toronto",
+                    "admin1": "Ontario",
+                    "country": "Canada",
+                    "country_code": "CA",
+                    "latitude": 43.65,
+                    "longitude": -79.38,
+                },
+            ]
+        }
+        hits = suggest_places("mu", limit=6)
+        codes = {h["label"] for h in hits}
+        self.assertTrue(any("Chicago" in c for c in codes))
+        self.assertTrue(any("Mumbai" in c for c in codes))
+        self.assertFalse(any("Toronto" in c for c in codes))

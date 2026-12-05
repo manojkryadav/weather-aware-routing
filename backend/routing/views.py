@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 
-from .geocode import GeocodeError
+from .geocode import GeocodeError, suggest_places
 from .routes import RouteError
 from .services import forecast_for_corridor, plan_trip
 
@@ -16,6 +16,16 @@ logger = logging.getLogger(__name__)
 @api_view(["GET"])
 def health(_request):
     return Response({"status": "ok", "service": "weather-aware-routing"})
+
+
+@api_view(["GET"])
+def suggest(request):
+    q = request.query_params.get("q") or ""
+    try:
+        limit = int(request.query_params.get("limit") or 6)
+    except (TypeError, ValueError):
+        limit = 6
+    return Response({"suggestions": suggest_places(q, limit=limit)})
 
 
 @api_view(["POST"])
