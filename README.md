@@ -84,6 +84,15 @@ Optional: `OSRM_BASE_URL`, `OPEN_METEO_BASE_URL`.
 
 Free instances sleep when idle; first hit and `/api/plan/` can take a while (weather sampling).
 
+## Notes for testers (Render)
+
+- Cold start on the free instance is often 30–60s after idle.
+- A full plan can take ~15–25s while weather is sampled along the routes.
+- Use the sample trips above (US↔US or India↔India).
+- Map tiles are Esri Dark Gray (not OSM).
+- After a redeploy, hard-refresh the browser so you get the new frontend bundle.
+- If `*.onrender.com` won’t load, try another network (some Wi‑Fi / VPNs block it).
+
 ## How risk works
 
 At each checkpoint, take the worst of wind / rain / snow, then apply load rules on wind:
