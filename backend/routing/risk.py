@@ -54,12 +54,6 @@ def classify_snow(in_hr: float) -> str:
 
 
 def apply_load_rules(wind_mph: float, load_lb: float, base_wind_risk: str) -> str:
-    """
-    Load-adjusted wind risk:
-    - Wind ≥55 → No Travel (any load)
-    - Wind 45–54 and load >30000 → No Travel
-    - Wind 35–44 and load >40000 → Severe
-    """
     if wind_mph >= 55:
         return "no_travel"
     if 45 <= wind_mph < 55 and load_lb > 30000:
@@ -110,10 +104,8 @@ def summarize_route_risk(checkpoints: list[dict[str, Any]]) -> dict[str, Any]:
 
     for cp in checkpoints:
         seg = float(cp.get("segment_mi") or 0)
-        # Attribute segment miles to the checkpoint risk (distance since previous)
         level = cp.get("overall_risk") or "low"
         if seg <= 0 and cp.get("index") == 0:
-            # Origin: use a tiny weight so average still works for tiny trips
             seg_weight = 0.01
         else:
             seg_weight = max(seg, 0.0)

@@ -50,9 +50,7 @@ def plan_trip(payload: dict[str, Any]) -> dict[str, Any]:
     destination = geocode_place(dest_q)
     raw_routes = fetch_routes(origin, destination, max_routes=3)
 
-    # Sample all routes, then weather-enrich once so Open-Meteo batches share a cache.
-    sampled: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
-    all_cps: list[dict[str, Any]] = []
+    built: list[dict[str, Any]] = []
     for route in raw_routes:
         checkpoints = sample_checkpoints(
             path=route["path"],
@@ -60,14 +58,6 @@ def plan_trip(payload: dict[str, Any]) -> dict[str, Any]:
             departure=departure,
             duration_s=route["duration_s"],
         )
-        sampled.append((route, checkpoints))
-        all_cps.extend(checkpoints)
-
-    enrich_checkpoints_with_weather(all_cps, load_lb, evaluate_checkpoint_weather)
-
-    built: list[dict[str, Any]] = []
-    for route, checkpoints in sampled:
-        # Re-enrich each route list (cache hits; attaches weather+risk fields)
         checkpoints = enrich_checkpoints_with_weather(
             checkpoints, load_lb, evaluate_checkpoint_weather
         )
@@ -79,7 +69,6 @@ def plan_trip(payload: dict[str, Any]) -> dict[str, Any]:
         r["recommended"] = r["id"] == recommended_id
 
     corridor = corridor_points_from_routes(built)
-    # Seed heatmap at hour 0 for immediate UI
     try:
         heatmap = fetch_corridor_forecast(corridor, hour_offset=0)
     except WeatherError:

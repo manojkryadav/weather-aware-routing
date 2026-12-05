@@ -10,7 +10,6 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-# In-process cache for a single plan/forecast request burst
 _WX_CACHE: dict[tuple[float, float, str], dict[str, Any]] = {}
 
 
@@ -83,7 +82,6 @@ def _fetch_batch(points: list[tuple[float, float]], when: datetime) -> None:
     start = (when - timedelta(hours=12)).date()
     end = (when + timedelta(hours=36)).date()
 
-    # Deduplicate rounded locations
     uniq: dict[tuple[float, float], tuple[float, float]] = {}
     for lat, lon in points:
         key = (round(lat, 2), round(lon, 2))
@@ -99,7 +97,6 @@ def _fetch_batch(points: list[tuple[float, float]], when: datetime) -> None:
         return
 
     url = f"{settings.OPEN_METEO_BASE_URL.rstrip('/')}/v1/forecast"
-    # Open-Meteo accepts comma-separated multi-point queries
     chunk_size = 20
     for i in range(0, len(missing), chunk_size):
         chunk = missing[i : i + chunk_size]
@@ -128,7 +125,6 @@ def _fetch_batch(points: list[tuple[float, float]], when: datetime) -> None:
                 }
             continue
 
-        # Single point → object; multi → list
         payloads = data if isinstance(data, list) else [data]
         for (lat, lon), item in zip(chunk, payloads):
             hourly = item.get("hourly") or {}
@@ -154,8 +150,7 @@ def enrich_checkpoints_with_weather(
     load_lb: float,
     evaluate_fn,
 ) -> list[dict[str, Any]]:
-    """Attach weather + risk to each checkpoint using batched Open-Meteo calls."""
-    # Group checkpoints by ETA hour so one batch covers many points at similar times
+    """Attach weather + risk; batches Open-Meteo calls by ETA hour."""
     by_hour: dict[str, list[dict[str, Any]]] = {}
     for cp in checkpoints:
         eta = _parse_iso(cp["eta_iso"])

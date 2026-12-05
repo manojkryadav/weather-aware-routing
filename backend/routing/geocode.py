@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search"
 
-# Seeded US cities so the local demo still works if public geocoders throttle.
+# Fallback if public geocoders throttle.
 CITY_SEEDS: dict[str, dict[str, Any]] = {
     "chicago, il": {"label": "Chicago, Illinois, United States", "lat": 41.8781, "lon": -87.6298},
     "chicago": {"label": "Chicago, Illinois, United States", "lat": 41.8781, "lon": -87.6298},
@@ -53,7 +53,6 @@ def _from_seed(query: str) -> dict[str, Any] | None:
     key = _normalize(query)
     hit = CITY_SEEDS.get(key)
     if not hit:
-        # Try stripping ZIP-like noise
         key2 = re.sub(r",?\s*\d{5}(-\d{4})?$", "", key).strip()
         hit = CITY_SEEDS.get(key2)
     if not hit:

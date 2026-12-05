@@ -1,5 +1,3 @@
-# Blueprint for a single free Web Service: Django API + Vite SPA (WhiteNoise).
-# Dashboard alternative: New → Web Service → connect this repo → use build/start below.
 services:
   - type: web
     name: corridor-weather-routing

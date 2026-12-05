@@ -32,19 +32,12 @@ export default function App() {
           <div className="brand-mark">
             Corridor<span>.</span>
           </div>
-          <p className="brand-tag">
-            Weather-aware truck routing — pick the safer path, not just the fastest.
-          </p>
+          <p className="brand-tag">Truck routing with weather risk at ETA checkpoints.</p>
         </header>
 
         <TripForm loading={loading} onSubmit={submit} />
 
         {error ? <div className="error-banner">{error}</div> : null}
-
-        <p className="meta-note">
-          Uses Nominatim, public OSRM, and Open-Meteo. Risk blends wind, rain, snow, and load
-          weight at each checkpoint ETA.
-        </p>
 
         {plan && mobileStage === "form" ? (
           <button

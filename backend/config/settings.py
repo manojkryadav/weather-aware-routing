@@ -7,7 +7,6 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-# Repo root is one level above backend/ (used only for docs; frontend_dist lives in backend/)
 FRONTEND_DIST = Path(
     os.getenv("FRONTEND_DIST", str(BASE_DIR / "frontend_dist"))
 )
@@ -103,7 +102,6 @@ STORAGES = {
     },
 }
 
-# Serve Vite build (index.html + /assets/*) from site root in production.
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -134,13 +132,11 @@ CSRF_TRUSTED_ORIGINS = [
     if o.strip()
 ]
 
-# Render terminates TLS at the proxy
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
-# External services (no keys required for local/demo)
 NOMINATIM_USER_AGENT = os.getenv(
     "NOMINATIM_USER_AGENT",
     "WeatherAwareTruckRouting/1.0 (demo; contact@example.com)",

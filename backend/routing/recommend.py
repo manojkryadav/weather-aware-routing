@@ -5,14 +5,7 @@ from typing import Any
 
 
 def recommend_route(routes: list[dict[str, Any]]) -> str | None:
-    """
-    Priority:
-      1. Fewest No Travel miles (safety-critical extension of Severe)
-      2. Fewest Severe miles
-      3. Fewest High miles
-      4. Lowest average risk
-      5. Shortest travel time
-    """
+    """Rank by no-travel mi, severe mi, high mi, avg risk, then duration."""
     if not routes:
         return None
 

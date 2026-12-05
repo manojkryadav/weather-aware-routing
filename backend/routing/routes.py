@@ -54,10 +54,8 @@ def _normalize_route(idx: int, raw: dict[str, Any], label: str | None = None) ->
 
 
 def _midpoint_via(origin: dict[str, float], destination: dict[str, float], offset_deg: float) -> tuple[float, float]:
-    """Build a via point near the corridor midpoint, offset perpendicular-ish."""
     mid_lat = (origin["lat"] + destination["lat"]) / 2.0
     mid_lon = (origin["lon"] + destination["lon"]) / 2.0
-    # Offset mainly in latitude to diverge north/south of the great-circle.
     return mid_lat + offset_deg, mid_lon
 
 
@@ -66,10 +64,7 @@ def fetch_routes(
     destination: dict[str, float],
     max_routes: int = 3,
 ) -> list[dict[str, Any]]:
-    """
-    Fetch driving route alternatives from OSRM.
-    If fewer than 3 come back, synthesize extras via offset midpoints.
-    """
+    """Fetch OSRM alternatives; pad to 3 with via-point detours if needed."""
     coords = f"{origin['lon']},{origin['lat']};{destination['lon']},{destination['lat']}"
     params = {
         "overview": "full",
@@ -94,7 +89,6 @@ def fetch_routes(
         if len(routes) >= max_routes:
             break
 
-    # Synthesize additional distinct corridors when OSRM returns < 3.
     offsets = [1.4, -1.4, 2.2, -2.2]
     for offset in offsets:
         if len(routes) >= max_routes:
@@ -126,7 +120,6 @@ def fetch_routes(
         )
         if not normalized:
             continue
-        # Skip near-duplicates (within ~2% distance of an existing route).
         if any(
             abs(normalized["distance_m"] - existing["distance_m"])
             < 0.02 * max(existing["distance_m"], 1)

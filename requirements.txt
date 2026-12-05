@@ -1,2 +1,1 @@
-# Root requirements for Render Python detection — installs backend deps.
 -r backend/requirements.txt

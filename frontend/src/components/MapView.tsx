@@ -107,14 +107,12 @@ export function MapView({ plan, heatmap, selectedRouteId }: Props) {
         attributionControl
         style={{ height: "100%", width: "100%" }}
       >
-        {/* Esri ArcGIS — free for demo/learning; do not use tile.openstreetmap.org in prod */}
         <TileLayer
           attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS'
           url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
           maxZoom={16}
         />
         <TileLayer
-          attribution=""
           url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
           maxZoom={16}
           opacity={0.9}
